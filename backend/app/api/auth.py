@@ -29,7 +29,9 @@ def register_user(
 
     new_user = User(
         email=user_data.email,
-        hashed_password=hash_password(user_data.password)
+        hashed_password=hash_password(user_data.password),
+        dietary_preferences=user_data.dietary_preferences,
+        allergies=user_data.allergies
     )
 
     db.add(new_user)

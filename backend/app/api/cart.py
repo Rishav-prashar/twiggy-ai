@@ -1,3 +1,4 @@
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -65,6 +66,40 @@ def add_to_cart(
         )
         db.add(cart_item)
 
+    db.commit()
+    db.refresh(cart)
+
+    return cart
+
+
+@router.delete("/items/{dish_id}", response_model=CartResponse)
+def remove_from_cart(
+    dish_id: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    cart = db.query(Cart).filter(
+        Cart.user_id == current_user.id
+    ).first()
+
+    if not cart:
+        raise HTTPException(
+            status_code=404,
+            detail="Cart not found"
+        )
+
+    cart_item = db.query(CartItem).filter(
+        CartItem.cart_id == cart.id,
+        CartItem.dish_id == dish_id
+    ).first()
+
+    if not cart_item:
+        raise HTTPException(
+            status_code=404,
+            detail="Dish not found in your cart"
+        )
+
+    db.delete(cart_item)
     db.commit()
     db.refresh(cart)
 

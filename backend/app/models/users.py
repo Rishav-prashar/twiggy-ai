@@ -1,8 +1,9 @@
+
 import uuid
 from datetime import datetime, timezone
 
 from sqlalchemy import String, Boolean, DateTime
-from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.dialects.postgresql import UUID, ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models.base import Base
@@ -26,6 +27,18 @@ class User(Base):
 
     hashed_password: Mapped[str] = mapped_column(
         String(255),
+        nullable=False
+    )
+
+    dietary_preferences: Mapped[list[str]] = mapped_column(
+        ARRAY(String),
+        default=list,
+        nullable=False
+    )
+
+    allergies: Mapped[list[str]] = mapped_column(
+        ARRAY(String),
+        default=list,
         nullable=False
     )
 

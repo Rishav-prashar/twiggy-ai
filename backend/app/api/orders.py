@@ -27,6 +27,48 @@ from app.schemas.orders import (
 router = APIRouter(prefix="/orders", tags=["Orders"])
 
 
+def validate_dish_restrictions(dish: Dish, user: User):
+    # Check allergies
+    user_allergies = {
+        allergy.strip().lower()
+        for allergy in (user.allergies or [])
+    }
+
+    dish_allergens = {
+        allergen.strip().lower()
+        for allergen in (dish.allergens or [])
+    }
+
+    matched_allergies = user_allergies.intersection(dish_allergens)
+
+    if matched_allergies:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"{dish.name} contains allergens that conflict "
+                f"with your profile: {', '.join(sorted(matched_allergies))}"
+            )
+        )
+
+    # Check dietary preferences
+    preferences = {
+        preference.strip().lower()
+        for preference in (user.dietary_preferences or [])
+    }
+
+    if "vegetarian" in preferences and dish.veg_type.lower() != "veg":
+        raise HTTPException(
+            status_code=400,
+            detail=f"{dish.name} does not meet your vegetarian preference"
+        )
+
+    if "jain" in preferences and not dish.jain_friendly:
+        raise HTTPException(
+            status_code=400,
+            detail=f"{dish.name} is not marked as Jain-friendly"
+        )
+
+
 @router.post("/preview", response_model=OrderPreviewResponse)
 def preview_order(
     db: Session = Depends(get_db),
@@ -59,6 +101,9 @@ def preview_order(
                 detail=f"Dish {cart_item.dish_id} not found"
             )
 
+        # Enforce customer dietary restrictions
+        validate_dish_restrictions(dish, current_user)
+
         # Validate restaurant availability
         restaurant = db.query(Restaurant).filter(
             Restaurant.id == dish.restaurant_id
@@ -70,7 +115,6 @@ def preview_order(
                 detail=f"Restaurant for {dish.name} is currently closed"
             )
 
-        # Save dish ID and quantity in cart snapshot
         cart_snapshot.append({
             "dish_id": dish.id,
             "quantity": cart_item.quantity
@@ -167,7 +211,7 @@ def place_order(
             detail="Your cart is empty"
         )
 
-    # NEW: Compare current cart with original preview snapshot
+    # Compare current cart with original preview snapshot
     current_cart_snapshot = [
         {
             "dish_id": cart_item.dish_id,
@@ -187,7 +231,7 @@ def place_order(
             detail="Your cart has changed. Please preview your order again."
         )
 
-    # 5. Revalidate dishes, restaurants and prices
+    # 5. Revalidate dishes, restrictions, restaurants and prices
     total_amount = Decimal("0.00")
     order_items = []
 
@@ -201,6 +245,9 @@ def place_order(
                 status_code=404,
                 detail=f"Dish {cart_item.dish_id} not found"
             )
+
+        # Recheck restrictions at final placement
+        validate_dish_restrictions(dish, current_user)
 
         restaurant = db.query(Restaurant).filter(
             Restaurant.id == dish.restaurant_id
@@ -232,7 +279,10 @@ def place_order(
         )
 
     # 7. Orders above ₹2000 need additional confirmation
-    if total_amount > Decimal("2000") and not order_data.high_value_confirmed:
+    if (
+        total_amount > Decimal("2000")
+        and not order_data.high_value_confirmed
+    ):
         raise HTTPException(
             status_code=400,
             detail="Additional confirmation required for orders above ₹2000"
@@ -309,7 +359,10 @@ def cancel_order(
     if order.status not in ["PLACED", "ACCEPTED"]:
         raise HTTPException(
             status_code=400,
-            detail=f"Order cannot be cancelled because its status is {order.status}"
+            detail=(
+                f"Order cannot be cancelled because its status is "
+                f"{order.status}"
+            )
         )
 
     order.status = "CANCELLED"
