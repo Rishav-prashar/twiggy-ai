@@ -1,4 +1,6 @@
 
+from decimal import Decimal
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -8,6 +10,39 @@ from app.schemas.cart import CartItemCreate, CartResponse
 from app.core.dependencies import get_current_user
 
 router = APIRouter(prefix="/cart", tags=["Cart"])
+
+
+def build_cart_response(db: Session, cart: Cart):
+    cart_rows = (
+        db.query(CartItem, Dish)
+        .join(Dish, Dish.id == CartItem.dish_id)
+        .filter(CartItem.cart_id == cart.id)
+        .all()
+    )
+
+    items = []
+    total_amount = Decimal("0.00")
+
+    for cart_item, dish in cart_rows:
+        unit_price = Decimal(str(dish.price))
+        subtotal = unit_price * cart_item.quantity
+        total_amount += subtotal
+
+        items.append({
+            "id": cart_item.id,
+            "dish_id": dish.id,
+            "dish_name": dish.name,
+            "quantity": cart_item.quantity,
+            "unit_price": float(unit_price),
+            "subtotal": float(subtotal),
+        })
+
+    return {
+        "id": cart.id,
+        "user_id": cart.user_id,
+        "items": items,
+        "total_amount": float(total_amount),
+    }
 
 
 @router.get("/", response_model=CartResponse)
@@ -25,7 +60,7 @@ def view_cart(
         db.commit()
         db.refresh(cart)
 
-    return cart
+    return build_cart_response(db, cart)
 
 
 @router.post("/items", response_model=CartResponse)
@@ -67,9 +102,8 @@ def add_to_cart(
         db.add(cart_item)
 
     db.commit()
-    db.refresh(cart)
 
-    return cart
+    return build_cart_response(db, cart)
 
 
 @router.delete("/items/{dish_id}", response_model=CartResponse)
@@ -101,6 +135,5 @@ def remove_from_cart(
 
     db.delete(cart_item)
     db.commit()
-    db.refresh(cart)
 
-    return cart
+    return build_cart_response(db, cart)
