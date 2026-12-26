@@ -1,3 +1,7 @@
+
+import asyncio
+import os
+
 from mcp.server.mcpserver import MCPServer
 
 from twiggy_mcp.tools.restaurants import search_restaurants, get_menu
@@ -28,12 +32,12 @@ server.tool()(cancel_order)
 
 
 def main():
-    import asyncio
+    port = int(os.environ.get("PORT", "8001"))
 
     asyncio.run(
         server.run_streamable_http_async(
-            host="127.0.0.1",
-            port=8001,
+            host="0.0.0.0",
+            port=port,
             streamable_http_path="/mcp"
         )
     )
