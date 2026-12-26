@@ -1,5 +1,6 @@
 
 import json
+import socket
 import httpx2 as httpx
 
 from mcp import ClientSession
@@ -63,6 +64,25 @@ def compact_result(result, max_items=MAX_ITEMS):
 
 
 async def run_agent(message: str, access_token: str):
+
+    # Diagnostic: check whether the backend can resolve the MCP hostname.
+    try:
+        parsed_url = MCP_SERVER_URL.split("//")[-1].split("/")[0]
+        hostname = parsed_url.split(":")[0]
+
+        addresses = socket.getaddrinfo(
+            hostname,
+            8080,
+            type=socket.SOCK_STREAM
+        )
+
+        print(
+            "MCP DNS addresses:",
+            [addr[4][0] for addr in addresses]
+        )
+
+    except Exception as e:
+        print("MCP DNS lookup failed:", repr(e))
 
     async with httpx.AsyncClient(
         headers={"Authorization": f"Bearer {access_token}"}
@@ -176,6 +196,7 @@ async def run_agent(message: str, access_token: str):
                         )
 
                         tool_result = compact_result(result)
+
                         print("RAW CART TOOL RESPONSE:", [
                             item.text
                             for item in result.content
