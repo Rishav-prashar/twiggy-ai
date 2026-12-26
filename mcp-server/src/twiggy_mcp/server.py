@@ -36,7 +36,7 @@ def main():
 
     asyncio.run(
         server.run_streamable_http_async(
-            host="0.0.0.0",
+            host="::",
             port=port,
             streamable_http_path="/mcp"
         )
