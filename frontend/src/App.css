@@ -355,3 +355,25 @@ button {
     padding: 25px;
   }
 }
+
+.chat-ai-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 5px;
+  padding: 13px 22px;
+  border-radius: 10px;
+  background: #e45b32;
+  color: white;
+  font-weight: 700;
+  text-decoration: none;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 12px #e45b3240;
+}
+
+.chat-ai-button:hover {
+  background: #c94724;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px #e45b324d;
+}

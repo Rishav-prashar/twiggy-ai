@@ -58,6 +58,12 @@ function Home() {
                     <span className="hero-tag"><Bot size={16} /> AI-powered food ordering</span>
                     <h1>What are you<br />craving today?</h1>
                     <p>Discover restaurants and delicious food with Twiggy AI.</p>
+                    {isAuthenticated && (
+                        <Link to="/chat" className="chat-ai-button">
+                            <Bot size={20} />
+                            Chat with Twiggy AI
+                        </Link>
+                    )}
 
                     <div className="search-box">
                         <Search size={20} />
