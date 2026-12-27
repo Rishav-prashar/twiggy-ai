@@ -8,6 +8,7 @@ from mcp.client.streamable_http import streamable_http_client
 
 from app.agent.llm import client, MODEL
 from app.agent.mcp_client import MCP_SERVER_URL
+import os
 
 
 MAX_ROUNDS = 5
@@ -66,6 +67,8 @@ def compact_result(result, max_items=MAX_ITEMS):
 async def run_agent(message: str, access_token: str):
 
     # Diagnostic: check whether the backend can resolve the MCP hostname.
+    print("RAW ENV MCP URL:", repr(os.environ.get("MCP_SERVER_URL")))
+    print("IMPORTED MCP URL:", repr(MCP_SERVER_URL))
     try:
         parsed_url = MCP_SERVER_URL.split("//")[-1].split("/")[0]
         hostname = parsed_url.split(":")[0]
