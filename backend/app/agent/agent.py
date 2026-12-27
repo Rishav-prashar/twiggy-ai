@@ -1,14 +1,14 @@
 
 import json
+import os
 import socket
+
 import httpx2 as httpx
 
 from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
 from app.agent.llm import client, MODEL
-from app.agent.mcp_client import MCP_SERVER_URL
-import os
 
 
 MAX_ROUNDS = 5
@@ -66,14 +66,19 @@ def compact_result(result, max_items=MAX_ITEMS):
 
 async def run_agent(message: str, access_token: str):
 
-    # Diagnostic: check whether the backend can resolve the MCP hostname.
-    print("RAW ENV MCP URL:", repr(os.environ.get("MCP_SERVER_URL")))
-    print("IMPORTED MCP URL:", repr(MCP_SERVER_URL))
+    # Read MCP URL directly from the current environment.
+    mcp_server_url = os.getenv(
+        "MCP_SERVER_URL",
+        "http://127.0.0.1:8001/mcp"
+    )
+
+    print("ACTIVE MCP URL:", mcp_server_url)
+
+    # Diagnostic: check MCP hostname resolution.
     try:
-        parsed_url = MCP_SERVER_URL.split("//")[-1].split("/")[0]
+        parsed_url = mcp_server_url.split("//")[-1].split("/")[0]
         hostname = parsed_url.split(":")[0]
 
-        print("MCP SERVER URL:", MCP_SERVER_URL)
         print("MCP HOSTNAME:", hostname)
 
         addresses = socket.getaddrinfo(
@@ -95,7 +100,7 @@ async def run_agent(message: str, access_token: str):
     ) as http_client:
 
         async with streamable_http_client(
-            MCP_SERVER_URL,
+            mcp_server_url,
             http_client=http_client
         ) as (read_stream, write_stream):
 
