@@ -377,3 +377,62 @@ button {
   transform: translateY(-2px);
   box-shadow: 0 6px 16px #e45b324d;
 }
+
+
+/* Navbar authentication buttons */
+.navbar nav a {
+  color: #333;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.navbar nav a:hover {
+  color: #e45b32;
+}
+
+.navbar nav button {
+  color: #e45b32;
+  background: transparent;
+  padding: 9px 12px;
+  cursor: pointer;
+  font-size: 15px;
+  transition: all 0.2s ease;
+}
+
+.navbar nav button:hover {
+  background: #fff0e8;
+  border-radius: 8px;
+}
+
+/* Login and Register buttons in hero */
+.hero-auth-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.hero-auth-buttons .chat-ai-button {
+  margin-top: 0;
+}
+
+.chat-ai-button {
+  cursor: pointer;
+}
+
+@media (max-width: 600px) {
+  .navbar nav {
+    gap: 12px;
+  }
+
+  .navbar nav a,
+  .navbar nav button {
+    font-size: 13px;
+    gap: 4px;
+  }
+
+  .hero-auth-buttons {
+    gap: 10px;
+  }
+}
