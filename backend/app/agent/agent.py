@@ -64,7 +64,11 @@ def compact_result(result, max_items=MAX_ITEMS):
     return compact_text
 
 
-async def run_agent(message: str, access_token: str):
+async def run_agent(
+    message: str,
+    access_token: str,
+    conversation_history: list[dict[str, str]] | None = None,
+):
 
     # Read MCP URL directly from the current environment.
     mcp_server_url = os.getenv(
@@ -183,8 +187,16 @@ async def run_agent(message: str, access_token: str):
                             "Order placement requires explicit user confirmation."
                         ),
                     },
-                    {"role": "user", "content": message},
+
                 ]
+                if conversation_history:
+                    messages.extend(conversation_history)
+
+# Add the latest user message
+                messages.append({
+                    "role": "user",
+                    "content": message,
+                })
 
                 for round_number in range(MAX_ROUNDS):
 

@@ -10,6 +10,11 @@ function Chatbot() {
     const [previewing, setPreviewing] = useState(false);
     const [placing, setPlacing] = useState(false);
 
+    // Restore conversation ID after page refresh
+    const [conversationId, setConversationId] = useState(
+        () => localStorage.getItem("twiggy_conversation_id")
+    );
+
     const [orderPreview, setOrderPreview] = useState(null);
     const [highValueConfirmed, setHighValueConfirmed] = useState(false);
 
@@ -43,23 +48,45 @@ function Chatbot() {
         setLoading(true);
 
         try {
-            const data = await sendChatMessage(userMessage);
+            // Send message with existing conversation ID
+            const data = await sendChatMessage(
+                userMessage,
+                conversationId
+            );
+
+            // Save conversation ID returned by backend
+            if (data.conversation_id) {
+                setConversationId(data.conversation_id);
+
+                localStorage.setItem(
+                    "twiggy_conversation_id",
+                    data.conversation_id
+                );
+            }
 
             addAssistantMessage(data.reply);
 
-            // A new cart-related conversation may invalidate
-            // the existing preview. Require a fresh preview.
+            // Invalidate old order preview after cart changes
             if (
                 /add|remove|change|update|clear|empty|cart/i.test(userMessage)
             ) {
                 setOrderPreview(null);
                 setHighValueConfirmed(false);
             }
+
         } catch (error) {
+
+            // Clear invalid conversation ID
+            if (error.response?.status === 404) {
+                setConversationId(null);
+                localStorage.removeItem("twiggy_conversation_id");
+            }
+
             addAssistantMessage(
                 error.response?.data?.detail ||
                 "Something went wrong. Please try again."
             );
+
         } finally {
             setLoading(false);
         }
@@ -80,11 +107,14 @@ function Chatbot() {
             addAssistantMessage(
                 "Your order preview is ready. Please review the details below."
             );
+
         } catch (error) {
+
             addAssistantMessage(
                 error.response?.data?.detail ||
                 "Unable to generate your order preview."
             );
+
         } finally {
             setPreviewing(false);
         }
@@ -114,11 +144,14 @@ function Chatbot() {
 
             setOrderPreview(null);
             setHighValueConfirmed(false);
+
         } catch (error) {
+
             addAssistantMessage(
                 error.response?.data?.detail ||
                 "Unable to place your order. Please try again."
             );
+
         } finally {
             setPlacing(false);
         }
@@ -126,14 +159,17 @@ function Chatbot() {
 
     return (
         <div className="chat-page">
+
             <header className="navbar">
                 <span className="brand">Twiggy AI</span>
                 <a href="/">Home</a>
             </header>
 
             <main className="chat-container">
+
                 <div className="chat-heading">
                     <Bot size={32} />
+
                     <div>
                         <h1>Chat with Twiggy</h1>
                         <p>Your AI food ordering assistant</p>
@@ -141,6 +177,7 @@ function Chatbot() {
                 </div>
 
                 <div className="chat-messages">
+
                     {messages.map((item, index) => (
                         <div
                             className={`chat-message ${item.role}`}
@@ -164,6 +201,7 @@ function Chatbot() {
 
                     {orderPreview && (
                         <div className="order-preview">
+
                             <h3>Order Preview</h3>
 
                             <p>
@@ -171,6 +209,7 @@ function Chatbot() {
                             </p>
 
                             <div className="order-items">
+
                                 {orderPreview.items.map((item) => (
                                     <div
                                         key={item.dish_id}
@@ -178,6 +217,7 @@ function Chatbot() {
                                     >
                                         <div>
                                             <strong>{item.dish_name}</strong>
+
                                             <p>
                                                 {item.quantity} × ₹
                                                 {Number(item.unit_price).toFixed(2)}
@@ -189,12 +229,14 @@ function Chatbot() {
                                         </strong>
                                     </div>
                                 ))}
+
                             </div>
 
                             <hr />
 
                             <div className="order-total">
                                 <strong>Total Amount</strong>
+
                                 <strong>
                                     ₹
                                     {Number(
@@ -212,6 +254,7 @@ function Chatbot() {
 
                             {orderPreview.requires_extra_confirmation && (
                                 <label className="high-value-confirmation">
+
                                     <input
                                         type="checkbox"
                                         checked={highValueConfirmed}
@@ -222,7 +265,9 @@ function Chatbot() {
                                         }
                                         disabled={placing}
                                     />
+
                                     I explicitly approve this order above ₹2,000.
+
                                 </label>
                             )}
 
@@ -250,6 +295,7 @@ function Chatbot() {
                             >
                                 Cancel Preview
                             </button>
+
                         </div>
                     )}
 
@@ -258,6 +304,7 @@ function Chatbot() {
                             Preparing your order preview...
                         </p>
                     )}
+
                 </div>
 
                 <button
@@ -265,10 +312,13 @@ function Chatbot() {
                     onClick={handlePreviewOrder}
                     disabled={previewing || placing || loading}
                 >
-                    {previewing ? "Preparing Preview..." : "Preview Order"}
+                    {previewing
+                        ? "Preparing Preview..."
+                        : "Preview Order"}
                 </button>
 
                 <form className="chat-input" onSubmit={handleSend}>
+
                     <input
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
@@ -282,7 +332,9 @@ function Chatbot() {
                     >
                         <Send size={20} />
                     </button>
+
                 </form>
+
             </main>
         </div>
     );

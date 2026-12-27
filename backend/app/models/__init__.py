@@ -6,3 +6,5 @@ from app.models.cart_item import CartItem
 from app.models.order import Order
 from app.models.order_item import OrderItem
 from app.models.order_confirmation import OrderConfirmation
+from app.models.conversation import Conversation
+from app.models.chat_message import ChatMessage

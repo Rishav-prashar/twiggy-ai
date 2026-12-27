@@ -5,7 +5,12 @@ from mcp import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 
 
-MCP_SERVER_URL = "http://127.0.0.1:8001/mcp"
+import os
+
+MCP_SERVER_URL = os.getenv(
+    "MCP_SERVER_URL",
+    "http://127.0.0.1:8001/mcp"
+)
 
 
 async def get_mcp_tools(access_token: str):

@@ -8,7 +8,9 @@ from app.models import (
     CartItem,
     Order,
     OrderItem,
-    OrderConfirmation
+    OrderConfirmation,
+    Conversation,
+    ChatMessage
 )
 
 
