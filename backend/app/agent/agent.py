@@ -226,6 +226,38 @@ async def run_agent(message: str, access_token: str):
                             arguments
                         )
 
+                        # CODE-LEVEL RESTAURANT SEARCH GUARDRAIL
+                        if tool_name == "search_restaurants":
+
+                            search_text = "\n".join(
+                                item.text
+                                for item in result.content
+                                if hasattr(item, "text")
+                            )
+
+                            try:
+                                search_data = json.loads(search_text)
+                            except json.JSONDecodeError:
+                                search_data = None
+
+                            if (
+                                isinstance(search_data, list)
+                                and len(search_data) == 0
+                            ):
+                                city = arguments.get(
+                                    "city") or "your selected location"
+
+                                print(
+                                    "GUARDRAIL TRIGGERED: "
+                                    "Restaurant search returned no results."
+                                )
+
+                                return (
+                                    f"I couldn't find any matching restaurants in {city} "
+                                    "in our database. I won't invent restaurant recommendations. "
+                                    "Please try another city or cuisine."
+                                )
+
                         original_chars = sum(
                             len(item.text)
                             for item in result.content
