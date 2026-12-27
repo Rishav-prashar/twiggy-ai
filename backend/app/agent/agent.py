@@ -70,6 +70,9 @@ async def run_agent(message: str, access_token: str):
         parsed_url = MCP_SERVER_URL.split("//")[-1].split("/")[0]
         hostname = parsed_url.split(":")[0]
 
+        print("MCP SERVER URL:", MCP_SERVER_URL)
+        print("MCP HOSTNAME:", hostname)
+
         addresses = socket.getaddrinfo(
             hostname,
             8080,
