@@ -1,10 +1,15 @@
 
+import os
 import httpx
 
 
 class BackendClient:
     def __init__(self, access_token: str):
-        self.base_url = "http://127.0.0.1:8000"
+        self.base_url = os.getenv(
+            "BACKEND_URL",
+            "http://127.0.0.1:8000"
+        ).rstrip("/")
+
         self.access_token = access_token
 
     async def request(self, method: str, path: str, **kwargs):
