@@ -243,6 +243,8 @@ async def run_agent(message: str, access_token: str):
                             if (
                                 isinstance(search_data, list)
                                 and len(search_data) == 0
+                            ) or (
+                                not search_text.strip()
                             ):
                                 city = arguments.get(
                                     "city") or "your selected location"
